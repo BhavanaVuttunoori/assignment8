@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Calculator Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .calculator {
+            margin-top: 30px;
+        }
+
+        input {
+            margin: 5px;
+            padding: 5px;
+        }
+
+        button {
+            padding: 5px 10px;
+        }
+
+        .result {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Hello World</h1>
+
+    <div class="calculator">
+        <h2>Calculator</h2>
+
+        <input type="number" id="a" placeholder="First number" />
+        <input type="number" id="b" placeholder="Second number" /><br>
+
+        <button onclick="calculate('add')">Add</button>
+        <button onclick="calculate('subtract')">Subtract</button>
+        <button onclick="calculate('multiply')">Multiply</button>
+        <button onclick="calculate('divide')">Divide</button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        // Send a request to the backend for the requested operation and show the response.
+        async function calculate(operation) {
+            const a = parseFloat(document.getElementById('a').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const resultElement = document.getElementById('result');
+
+            // Basic input validation
+            if (Number.isNaN(a) || Number.isNaN(b)) {
+                resultElement.innerText = 'Error: Please enter valid numbers';
+                return;
+            }
+
+            try {
+                // Send a POST request to the backend
+                const response = await fetch(`http://localhost:8000/${operation}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ a, b }),
+                });
+
+                // Check if the response is OK
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    resultElement.innerText = `Error: ${errorData.error || 'Something went wrong'}`;
+                    return;
+                }
+
+                // Parse the JSON response and display the result
+                const data = await response.json();
+                resultElement.innerText = `${data.result}`;
+            } catch (error) {
+                // Handle network or other unexpected errors
+                resultElement.innerText = 'Error: Unable to connect to the server';
+            }
+        }
+    </script>
+</body>
+</html>
